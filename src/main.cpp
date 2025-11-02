@@ -6,9 +6,9 @@
 #include <time.h>
 #include "raylib.h"
 
-const double screenWidth = 2000.0;
-const double gridSize    = 50.0;
-const double squareSize  = screenWidth / gridSize;
+const float screenWidth = 2000.0;
+const float gridSize    = 50.0;
+const float squareSize  = screenWidth / gridSize;
 
 enum class Direction {
 	Up,
@@ -17,7 +17,7 @@ enum class Direction {
 	Right
 };
 
-int gridToPos(int grid){
+float gridToPos(int grid){
 	return grid * squareSize;
 }
 
@@ -31,35 +31,27 @@ int main() {
     InitWindow(screenWidth, screenWidth, "Snake");
     SetTargetFPS(60);
 
-    int head_x = gridSize / 2 * squareSize;
-    int head_y = gridSize / 2 * squareSize;
+    float head_x = gridToPos(gridSize / 2);
+    float head_y = gridToPos(gridSize / 2);
 
-    int food_x = 10 * squareSize;
-    int food_y = 10 * squareSize;
+    float food_x = gridToPos(10);
+    float food_y = gridToPos(10);
 
     int snakeLength = 1;
 
+    std::deque<Rectangle> snake;
+    
     bool isFood = false;
-	    
-    std::deque<std::tuple<double, double>> snake;
+    Rectangle food; 
 
-    snake.push_back({head_x, head_y});
-
-    // if(! isFood){
-	   //  
-    // }
+    snake.push_back(Rectangle{head_x, head_y, squareSize, squareSize});
 
     while (!WindowShouldClose()) {
 	float dt = GetFrameTime();
 	moveTimer += dt;
 
-	
-
-	// UpdateCamera(&camera, CAMERA_FREE);
-
         BeginDrawing();
         ClearBackground(BLACK);
-        // DrawRectangle(head_x, head_y, squareSize, squareSize, GREEN);
 
 	if(IsKeyDown(KEY_W) || IsKeyDown(KEY_UP)) {
 		direction = Direction::Up;
@@ -88,20 +80,34 @@ int main() {
 				head_x += squareSize;
 				break;
 		}	
-    		snake.push_back({head_x, head_y});
+    		snake.push_front(Rectangle{head_x, head_y, squareSize, squareSize});
 	
-		if(snake.size() > snakeLength){
-			snake.pop_front();
-		}
+
+		std::cout << "Snake length: " << snakeLength << std::endl;
+		std::cout << "Snake size: " << snake.size() << std::endl;
 	}
 	
-	DrawRectangle(food_x, food_y, squareSize, squareSize, RED);
-	
-	for(std::tuple<double, double> block : snake){
-		DrawRectangle(std::get<0>(block), std::get<1>(block), squareSize, squareSize, GREEN);
+	if(snake.size() > snakeLength){
+		snake.pop_back();
 	}
 	
-        // DrawGrid(squareSize, 1.0f);
+	for(Rectangle block : snake){
+		DrawRectangleRec(block, GREEN);
+	}
+	
+	if(CheckCollisionRecs(snake.front(), food) && isFood == true){
+		isFood = false;
+		snakeLength += 1;
+	}
+
+	if(isFood){
+		DrawRectangleRec(food, RED);
+	} else if (! isFood) {
+		int randomX = GetRandomValue(0, gridSize - 1);
+		int randomY = GetRandomValue(0, gridSize - 1);
+		food = {gridToPos(randomX), gridToPos(randomY), squareSize, squareSize};
+		isFood = true;
+	}
 
 	EndDrawing();
     }
