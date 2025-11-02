@@ -10,6 +10,9 @@ int main() {
     double screenWidth = 2000.0;
     double gridSize    = 50.0;
     double squareSize  = screenWidth / gridSize;
+
+    const float moveInterval = 0.15f;
+    float moveTimer = 0.0f;
     
     InitWindow(screenWidth, screenWidth, "Snake");
     SetTargetFPS(60);
@@ -25,6 +28,8 @@ int main() {
 
 
     while (!WindowShouldClose()) {
+	float dt = GetFrameTime();
+	moveTimer += dt;
 
 	// UpdateCamera(&camera, CAMERA_FREE);
 
