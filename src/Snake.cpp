@@ -2,7 +2,7 @@
 
 Snake::Snake(){
 
-InitWindow(screenWidth, screenWidth, "Snake");
+InitWindow(screenSize, screenSize, "Snake");
 SetTargetFPS(60);
 
 head_x = gridToPos(gridSize / 2);
@@ -18,15 +18,15 @@ snake.push_back(Rectangle{head_x, head_y, squareSize, squareSize});
 void Snake::drawGameOver(int score){
 	const float boxWidth = 600;
 	const float boxHeight = 200;
-	int boxX = screenWidth/2 - boxWidth/2;
-	int boxY = screenWidth/2 - boxHeight/2;
+	int boxX = screenSize/2 - boxWidth/2;
+	int boxY = screenSize/2 - boxHeight/2;
 	DrawRectangleRounded({(float)boxX, (float)boxY, (float)boxWidth, (float)boxHeight}, 0.2f, 8, DARKGRAY);
 
 	std::string msg = "Game Over - Score: " + std::to_string(score);
 	int fontSize = 50;
 	float msgWidth = MeasureText(msg.c_str(), fontSize);
 
-	DrawText(msg.c_str(), screenWidth/2 - msgWidth/2, boxY + 50, fontSize, RED);
+	DrawText(msg.c_str(), screenSize/2 - msgWidth/2, boxY + 80, fontSize, RED);
 }
 
 float Snake::gridToPos(int grid){
@@ -90,6 +90,12 @@ void Snake::mainLoop(){
 					gameOver = true;
 				}
 			}
+
+			if(head_x - squareSize < 0 || head_x >= screenSize ||
+			   head_y - squareSize < 0 || head_y >= screenSize){
+				gameOver = true;
+				std::cout << head_x << std::endl;
+			} 
 
 		}
 		

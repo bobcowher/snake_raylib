@@ -21,9 +21,9 @@ enum class Direction {
 class Snake {
 
 private:
-	const float screenWidth = 2000.0;
+	const float screenSize = 2000.0;
 	const float gridSize    = 50.0;
-	const float squareSize  = screenWidth / gridSize;
+	const float squareSize  = screenSize / gridSize;
 
 	const float moveInterval = 0.1f;
 	float moveTimer = 0.0f;
