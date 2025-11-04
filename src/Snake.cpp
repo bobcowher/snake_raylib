@@ -1,4 +1,5 @@
 #include "Snake.h"
+#include <raylib.h>
 
 Snake::Snake(){
 
@@ -16,17 +17,60 @@ snake.push_back(Rectangle{head_x, head_y, squareSize, squareSize});
 }
 
 void Snake::drawGameOver(int score){
-	const float boxWidth = 600;
-	const float boxHeight = 200;
-	int boxX = screenSize/2 - boxWidth/2;
-	int boxY = screenSize/2 - boxHeight/2;
-	DrawRectangleRounded({(float)boxX, (float)boxY, (float)boxWidth, (float)boxHeight}, 0.2f, 8, DARKGRAY);
+
+	// Game Over Box
+	int boxX = screenSize/2 - gameOverBoxWidth/2;
+	int boxY = screenSize/2 - 400;
+
+	DrawRectangleRounded({(float)boxX, (float)boxY, (float)gameOverBoxWidth, (float)gameOverBoxHeight}, 0.2f, 8, DARKGRAY);
 
 	std::string msg = "Game Over - Score: " + std::to_string(score);
-	int fontSize = 50;
-	float msgWidth = MeasureText(msg.c_str(), fontSize);
+	int gameOverFontSize = 50;
+	float msgWidth = MeasureText(msg.c_str(), gameOverFontSize);
 
-	DrawText(msg.c_str(), screenSize/2 - msgWidth/2, boxY + 80, fontSize, RED);
+	DrawText(msg.c_str(), screenSize/2 - msgWidth/2, boxY + 80, gameOverFontSize, RED);
+
+}
+
+bool Snake::drawExit(){
+	// Exit Box
+	int exitBoxX = screenSize/2 - gameOverBoxWidth/2;
+	int exitBoxY = screenSize/2 - 100;
+
+	
+	DrawRectangleRounded({(float)exitBoxX, (float)exitBoxY, (float)buttonBoxWidth, (float)gameOverBoxHeight}, 0.2f, 8, DARKGRAY);
+	
+	std::string exitText = "Exit";
+	float exitTextWidth = MeasureText(exitText.c_str(), gameOverFontSize);
+	int exitTextX = exitBoxX + (buttonBoxWidth - exitTextWidth) / 2;
+	int exitTextY = exitBoxY + (gameOverBoxHeight - gameOverFontSize) / 2;
+	DrawText(exitText.c_str(), exitTextX, exitTextY, gameOverFontSize, WHITE);
+	
+	Rectangle bounds = {(float)exitBoxX, (float)exitBoxY, float(buttonBoxWidth), float(gameOverBoxHeight)};
+
+	bool hovered = CheckCollisionPointRec(GetMousePosition(), bounds);
+
+	if(hovered && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+		return true;
+	} else {
+		return false;	
+	}
+}
+
+bool Snake::drawNewGame(){
+	// Play Again Box
+	int playAgainBoxX = screenSize/2 + 10;
+	int playAgainBoxY = screenSize/2 - 100;
+	
+	DrawRectangleRounded({(float)playAgainBoxX, (float)playAgainBoxY, (float)buttonBoxWidth, (float)gameOverBoxHeight}, 0.2f, 8, DARKGRAY);
+	
+	std::string playAgainText = "Play Again";
+	float playAgainTextWidth = MeasureText(playAgainText.c_str(), gameOverFontSize);
+	int playAgainTextX = playAgainBoxX + (buttonBoxWidth - playAgainTextWidth) / 2;
+	int playAgainTextY = playAgainBoxY + (gameOverBoxHeight - gameOverFontSize) / 2;
+	DrawText(playAgainText.c_str(), playAgainTextX, playAgainTextY, gameOverFontSize, WHITE);
+
+	return false;
 }
 
 float Snake::gridToPos(int grid){
@@ -113,7 +157,11 @@ void Snake::mainLoop(){
 			isFood = true;
 		}
 	} else {
-		this->drawGameOver(snakeLength);	
+		this->drawGameOver(snakeLength);
+		bool exit = this->drawExit();
+		bool newGame = this->drawNewGame();
+
+		std::cout << exit << std::endl;
 	}
 
 	EndDrawing();

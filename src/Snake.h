@@ -24,8 +24,16 @@ private:
 	const float screenSize = 2000.0;
 	const float gridSize    = 50.0;
 	const float squareSize  = screenSize / gridSize;
+	
+	const float gameOverBoxWidth = 600;
+	const float gameOverBoxHeight = 200;
 
 	const float moveInterval = 0.1f;
+	
+	const int gameOverFontSize = 50;
+	
+ 	const int buttonBoxWidth = (gameOverBoxWidth / 2) - 10;
+	
 	float moveTimer = 0.0f;
 
 	Direction direction = Direction::Up;
@@ -50,6 +58,8 @@ public:
 	void drawGameOver(int score);
 	float gridToPos(int grid);
 	void mainLoop();
+	bool drawExit();
+	bool drawNewGame();
 
 };
 
