@@ -3,7 +3,13 @@
 
 Snake::Snake(){
 
-InitWindow(screenSize, screenSize, "Snake");
+InitWindow(virtualScreenSize, virtualScreenSize, "Snake");
+
+// create a virtual render target
+target = LoadRenderTexture(virtualScreenSize, virtualScreenSize);
+SetTextureFilter(target.texture, TEXTURE_FILTER_POINT);
+
+// Set FPS
 SetTargetFPS(60);
 
 head_x = gridToPos(gridSize / 2);
@@ -19,8 +25,8 @@ snake.push_back(Rectangle{head_x, head_y, squareSize, squareSize});
 void Snake::drawGameOver(int score){
 
 	// Game Over Box
-	int boxX = screenSize/2 - gameOverBoxWidth/2;
-	int boxY = screenSize/2 - 400;
+	int boxX = virtualScreenSize/2 - gameOverBoxWidth/2;
+	int boxY = virtualScreenSize/2 - 400;
 
 	DrawRectangleRounded({(float)boxX, (float)boxY, (float)gameOverBoxWidth, (float)gameOverBoxHeight}, 0.2f, 8, DARKGRAY);
 
@@ -28,14 +34,14 @@ void Snake::drawGameOver(int score){
 	int gameOverFontSize = 50;
 	float msgWidth = MeasureText(msg.c_str(), gameOverFontSize);
 
-	DrawText(msg.c_str(), screenSize/2 - msgWidth/2, boxY + 80, gameOverFontSize, RED);
+	DrawText(msg.c_str(), virtualScreenSize/2 - msgWidth/2, boxY + 80, gameOverFontSize, RED);
 
 }
 
 bool Snake::drawExit(){
 	// Exit Box
-	int exitBoxX = screenSize/2 - gameOverBoxWidth/2;
-	int exitBoxY = screenSize/2 - 100;
+	int exitBoxX = virtualScreenSize/2 - gameOverBoxWidth/2;
+	int exitBoxY = virtualScreenSize/2 - 100;
 
 	
 	DrawRectangleRounded({(float)exitBoxX, (float)exitBoxY, (float)buttonBoxWidth, (float)gameOverBoxHeight}, 0.2f, 8, DARKGRAY);
@@ -59,8 +65,8 @@ bool Snake::drawExit(){
 
 bool Snake::drawNewGame(){
 	// Play Again Box
-	int playAgainBoxX = screenSize/2 + 10;
-	int playAgainBoxY = screenSize/2 - 100;
+	int playAgainBoxX = virtualScreenSize/2 + 10;
+	int playAgainBoxY = virtualScreenSize/2 - 100;
 	
 	DrawRectangleRounded({(float)playAgainBoxX, (float)playAgainBoxY, (float)buttonBoxWidth, (float)gameOverBoxHeight}, 0.2f, 8, DARKGRAY);
 	
@@ -94,7 +100,7 @@ bool Snake::mainLoop(){
 		float dt = GetFrameTime();
 		moveTimer += dt;
 
-		BeginDrawing();
+		BeginTextureMode(target);
 		ClearBackground(BLACK);
 
 		if(IsKeyDown(KEY_W) || IsKeyDown(KEY_UP)) {
@@ -143,8 +149,8 @@ bool Snake::mainLoop(){
 				}
 			}
 
-			if(head_x - squareSize < 0 || head_x >= screenSize ||
-			   head_y - squareSize < 0 || head_y >= screenSize){
+			if(head_x - squareSize < 0 || head_x >= virtualScreenSize ||
+			   head_y - squareSize < 0 || head_y >= virtualScreenSize){
 				gameOver = true;
 				std::cout << head_x << std::endl;
 			} 
@@ -168,7 +174,7 @@ bool Snake::mainLoop(){
 		this->drawGameOver(snakeLength);
 		
 		if(this->drawExit()){
-			CloseWindow();
+			break;
 		}
 
 		if(this->drawNewGame()){
@@ -176,10 +182,16 @@ bool Snake::mainLoop(){
 		}
 	}
 
-	EndDrawing();
+	EndTextureMode();
 
+	BeginDrawing();
+	ClearBackground(BLACK);
+	DrawTextureRec(target.texture, {0, 0, (float)target.texture.width, -(float)target.texture.height}, {0, 0}, WHITE);
+	EndDrawing();
+		
     }
     
+    UnloadRenderTexture(target);
     CloseWindow();
     return false;
 

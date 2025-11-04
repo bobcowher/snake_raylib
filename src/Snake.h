@@ -21,9 +21,9 @@ enum class Direction {
 class Snake {
 
 private:
-	const float screenSize = 2000.0;
+	const float virtualScreenSize = 2000.0;
 	const float gridSize    = 50.0;
-	const float squareSize  = screenSize / gridSize;
+	const float squareSize  = virtualScreenSize / gridSize;
 	
 	const float gameOverBoxWidth = 600;
 	const float gameOverBoxHeight = 200;
@@ -52,6 +52,8 @@ private:
 	Rectangle food; 
 
 	bool gameOver = false;
+
+	RenderTexture2D target;
 
 public:
 	Snake();
