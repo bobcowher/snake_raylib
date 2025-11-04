@@ -69,15 +69,23 @@ bool Snake::drawNewGame(){
 	int playAgainTextX = playAgainBoxX + (buttonBoxWidth - playAgainTextWidth) / 2;
 	int playAgainTextY = playAgainBoxY + (gameOverBoxHeight - gameOverFontSize) / 2;
 	DrawText(playAgainText.c_str(), playAgainTextX, playAgainTextY, gameOverFontSize, WHITE);
+	
+	Rectangle bounds = {(float)playAgainBoxX, (float)playAgainBoxY, float(buttonBoxWidth), float(gameOverBoxHeight)};
 
-	return false;
+	bool hovered = CheckCollisionPointRec(GetMousePosition(), bounds);
+
+	if(hovered && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)){
+		return true;
+	} else {
+		return false;	
+	}
 }
 
 float Snake::gridToPos(int grid){
 	return grid * squareSize;
 }
 
-void Snake::mainLoop(){
+bool Snake::mainLoop(){
     while (!WindowShouldClose()) {
 	
 
@@ -158,10 +166,14 @@ void Snake::mainLoop(){
 		}
 	} else {
 		this->drawGameOver(snakeLength);
-		bool exit = this->drawExit();
-		bool newGame = this->drawNewGame();
+		
+		if(this->drawExit()){
+			CloseWindow();
+		}
 
-		std::cout << exit << std::endl;
+		if(this->drawNewGame()){
+			return true;
+		}
 	}
 
 	EndDrawing();
@@ -169,5 +181,6 @@ void Snake::mainLoop(){
     }
     
     CloseWindow();
+    return false;
 
 }

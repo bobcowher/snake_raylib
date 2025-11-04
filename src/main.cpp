@@ -2,9 +2,12 @@
 
 int main() {
 
-    Snake game;
-
-    game.mainLoop();
+    bool keepPlaying = true;
+    
+    while(keepPlaying){
+    	Snake game;
+	keepPlaying = game.mainLoop();
+    }
 
     return 0;
 }

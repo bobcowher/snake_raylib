@@ -57,7 +57,7 @@ public:
 	Snake();
 	void drawGameOver(int score);
 	float gridToPos(int grid);
-	void mainLoop();
+	bool mainLoop();
 	bool drawExit();
 	bool drawNewGame();
 
