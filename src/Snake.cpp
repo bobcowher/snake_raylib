@@ -94,14 +94,13 @@ float Snake::gridToPos(int grid){
 bool Snake::mainLoop(){
     while (!WindowShouldClose()) {
 	
-
-	if(! gameOver){
-
 		float dt = GetFrameTime();
 		moveTimer += dt;
 
 		BeginTextureMode(target);
 		ClearBackground(BLACK);
+
+	if(! gameOver){
 
 		if(IsKeyDown(KEY_W) || IsKeyDown(KEY_UP)) {
 			direction = Direction::Up;
